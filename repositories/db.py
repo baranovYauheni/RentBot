@@ -24,6 +24,7 @@ CREATE TABLE IF NOT EXISTS users (
     username TEXT,
     phone TEXT,
     language TEXT DEFAULT 'ru',
+    last_intent TEXT,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );
 

@@ -39,6 +39,7 @@ class User:
     username: Optional[str] = None
     phone: Optional[str] = None
     language: str = "ru"
+    last_intent: Optional[str] = None
     created_at: Optional[datetime] = None
 
 

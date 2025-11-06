@@ -41,46 +41,8 @@ async def cmd_start(message: Message) -> None:
     )
 
 
-# Callback handlers for main menu buttons
-@router.callback_query(F.data == "intent:rent_res")
-async def callback_rent_residential(callback: CallbackQuery) -> None:
-    """Handle 'Rent Residential' button"""
-    await callback.answer("🏠 Аренда жилья")
-    await callback.message.answer(
-        "🏠 Раздел \"Аренда жилья\" в разработке.\n\n"
-        "Здесь вы сможете найти квартиры и дома в аренду в Батуми."
-    )
-
-
-@router.callback_query(F.data == "intent:sell_res")
-async def callback_sell_residential(callback: CallbackQuery) -> None:
-    """Handle 'Buy Residential' button"""
-    await callback.answer("🏷️ Покупка жилья")
-    await callback.message.answer(
-        "🏷️ Раздел \"Покупка жилья\" в разработке.\n\n"
-        "Здесь вы сможете найти квартиры и дома для покупки в Батуми."
-    )
-
-
-@router.callback_query(F.data == "intent:rent_com")
-async def callback_rent_commercial(callback: CallbackQuery) -> None:
-    """Handle 'Rent Commercial' button"""
-    await callback.answer("🏢 Аренда коммерции")
-    await callback.message.answer(
-        "🏢 Раздел \"Аренда коммерческой недвижимости\" в разработке.\n\n"
-        "Здесь вы сможете найти офисы, магазины и другую коммерческую недвижимость в аренду."
-    )
-
-
-@router.callback_query(F.data == "intent:sell_com")
-async def callback_sell_commercial(callback: CallbackQuery) -> None:
-    """Handle 'Buy Commercial' button"""
-    await callback.answer("💼 Покупка коммерции")
-    await callback.message.answer(
-        "💼 Раздел \"Покупка коммерческой недвижимости\" в разработке.\n\n"
-        "Здесь вы сможете найти офисы, магазины и другую коммерческую недвижимость для покупки."
-    )
-
+# Callback handlers for main menu buttons (other than intents)
+# Note: Intent handlers (rent_res, sell_res, rent_com, sell_com) are in intents.py
 
 @router.callback_query(F.data == "open:favorites")
 async def callback_favorites(callback: CallbackQuery) -> None:

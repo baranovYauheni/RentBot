@@ -275,9 +275,9 @@ class UsersRepository:
         try:
             # Try to insert
             cursor.execute("""
-                INSERT OR IGNORE INTO users (tg_id, username, phone, language)
-                VALUES (?, ?, ?, ?)
-            """, (user.tg_id, user.username, user.phone, user.language))
+                INSERT OR IGNORE INTO users (tg_id, username, phone, language, last_intent)
+                VALUES (?, ?, ?, ?, ?)
+            """, (user.tg_id, user.username, user.phone, user.language, user.last_intent))
 
             # Get user ID
             cursor.execute("SELECT id FROM users WHERE tg_id = ?", (user.tg_id,))
@@ -305,9 +305,34 @@ class UsersRepository:
                     username=row['username'],
                     phone=row['phone'],
                     language=row['language'],
+                    last_intent=row['last_intent'],
                     created_at=datetime.fromisoformat(row['created_at']) if row['created_at'] else None
                 )
             return None
+
+        finally:
+            conn.close()
+
+    def update_user_intent(self, tg_id: int, intent: str) -> None:
+        """
+        Update user's last intent
+
+        Args:
+            tg_id: Telegram user ID
+            intent: Intent to save (e.g., 'rent_res', 'sell_com')
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                UPDATE users
+                SET last_intent = ?
+                WHERE tg_id = ?
+            """, (intent, tg_id))
+
+            conn.commit()
+            logger.info(f"Updated intent for user {tg_id}: {intent}")
 
         finally:
             conn.close()
