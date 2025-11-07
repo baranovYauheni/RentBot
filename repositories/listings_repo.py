@@ -659,3 +659,44 @@ class UsersRepository:
 
         finally:
             conn.close()
+
+    def update_user_language(self, tg_id: int, language: str) -> None:
+        """
+        Update user's language preference
+
+        Args:
+            tg_id: Telegram user ID
+            language: Language code (e.g., 'ru', 'en')
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                UPDATE users
+                SET language = ?
+                WHERE tg_id = ?
+            """, (language, tg_id))
+
+            conn.commit()
+            logger.info(f"Updated language for user {tg_id}: {language}")
+
+        finally:
+            conn.close()
+
+    def count_users(self) -> int:
+        """
+        Count total number of users
+
+        Returns:
+            int: Total count of users
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("SELECT COUNT(*) FROM users")
+            return cursor.fetchone()[0]
+
+        finally:
+            conn.close()

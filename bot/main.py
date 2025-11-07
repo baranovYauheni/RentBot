@@ -13,7 +13,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from core.config import config
 from core.logging import setup_logging, get_logger
-from bot.handlers import start, intents, search, moderation, posting, status
+from bot.handlers import start, intents, search, moderation, posting, status, commands
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -53,6 +53,7 @@ async def main() -> None:
 
     # Register routers
     dp.include_router(start.router)
+    dp.include_router(commands.router)
     dp.include_router(intents.router)
     dp.include_router(search.router)
     dp.include_router(moderation.router)

@@ -1,0 +1,110 @@
+{
+  "welcome": {
+    "title": "Welcome to {bot_name}! 🏠",
+    "description": "I will help you find real estate in {city} or post your listing.",
+    "choose_section": "Choose a section:"
+  },
+  "main_menu": {
+    "rent_residential": "🏠 Rent Residential",
+    "sell_residential": "🏘 Buy Residential",
+    "rent_commercial": "🏢 Rent Commercial",
+    "sell_commercial": "🏬 Buy Commercial",
+    "post_listing": "📤 Post Listing",
+    "favorites": "⭐ Favorites",
+    "language": "🌐 Language",
+    "help": "❓ Help"
+  },
+  "search": {
+    "searching": "🔍 Searching for listings...",
+    "found": "Found listings: {count}",
+    "no_results": "😔 No results found for your search.\n\nTry changing the search parameters.",
+    "page_info": "Page {current}/{total}"
+  },
+  "listing": {
+    "price": "Price",
+    "price_per_month": "Price per month",
+    "area": "Area {area}sq m",
+    "rooms_one": "One bedroom",
+    "rooms_two": "Two bedrooms",
+    "rooms_many": "{count} bedrooms",
+    "status_active": "🟢 Active",
+    "status_rented": "🟩 Rented",
+    "status_sold": "🟥 Sold",
+    "status_archived": "🗄️ Archived"
+  },
+  "status_management": {
+    "title": "Manage listing #{id}",
+    "current_status": "Current status: <b>{status}</b>",
+    "choose_action": "Choose an action:",
+    "mark_rented": "🟩 Mark as RENTED",
+    "mark_sold": "🟥 Mark as SOLD",
+    "archive": "🗄️ Archive",
+    "back": "◀️ Back",
+    "success_rented": "✅ Listing #{id} marked as <b>RENTED</b>\n\nThe listing will no longer appear in search results.",
+    "success_sold": "✅ Listing #{id} marked as <b>SOLD</b>\n\nThe listing will no longer appear in search results.",
+    "success_archived": "✅ Listing #{id} has been <b>archived</b>\n\nThe listing will no longer appear in search results.",
+    "access_denied": "❌ Access denied. Only participants and administrators can manage the listing."
+  },
+  "favorites": {
+    "title": "⭐ Favorites",
+    "empty": "You don't have any saved listings yet.\n\nAdd listings to favorites by clicking the ⭐ button on listing cards.",
+    "count": "Saved listings: {count}",
+    "add": "⭐ Add to Favorites",
+    "remove": "💔 Remove from Favorites",
+    "added": "✅ Added to favorites",
+    "removed": "❌ Removed from favorites"
+  },
+  "buttons": {
+    "manage": "⚙️ Manage",
+    "back_to_menu": "« Back to Menu",
+    "next": "Next ➡️",
+    "previous": "⬅️ Previous",
+    "call": "📞 Call",
+    "message": "💬 Message",
+    "report": "🚩 Report"
+  },
+  "help": {
+    "title": "❓ Help",
+    "description": "This bot helps you find and post real estate listings in {city}.",
+    "features": "Main features:",
+    "feature_rent": "• 🏠 Search for rental/sale housing",
+    "feature_commercial": "• 🏢 Search for commercial real estate",
+    "feature_post": "• 📤 Post your listings",
+    "feature_favorites": "• ⭐ Save favorite listings",
+    "commands": "\n\nAvailable commands:",
+    "cmd_start": "/start - Main menu",
+    "cmd_help": "/help - Help",
+    "cmd_lang": "/lang - Change language",
+    "back_to_menu": "\n\nUse /start to return to the main menu"
+  },
+  "stats": {
+    "title": "📊 Statistics",
+    "active_listings": "🟢 Active listings: {count}",
+    "total_listings": "📝 Total listings: {count}",
+    "total_users": "👥 Total users: {count}",
+    "access_denied": "❌ Access denied. This command is only available to administrators."
+  },
+  "language": {
+    "title": "🌐 Language Selection",
+    "current": "Current language: <b>{language}</b>",
+    "choose": "Choose language:",
+    "russian": "🇷🇺 Русский",
+    "english": "🇬🇧 English",
+    "changed": "✅ Language changed to: {language}"
+  },
+  "errors": {
+    "general": "❌ An error occurred. Please try again later.",
+    "user_not_found": "❌ Error: user not found",
+    "listing_not_found": "❌ Listing not found",
+    "update_failed": "❌ Error updating status",
+    "access_denied": "❌ Access denied"
+  },
+  "posting": {
+    "title": "📤 Post Listing",
+    "in_development": "Section under development"
+  },
+  "moderation": {
+    "title": "⚙️ Moderation",
+    "pending": "Listing submitted for moderation"
+  }
+}
