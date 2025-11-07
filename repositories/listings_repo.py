@@ -195,6 +195,7 @@ class ListingsRepository:
     ) -> List[Listing]:
         """
         Search listings with filters and deduplication
+        Only returns listings that have at least one participant (contact)
 
         Args:
             intent: Intent type (rent_res, sell_res, rent_com, sell_com)
@@ -213,35 +214,36 @@ class ListingsRepository:
         cursor = conn.cursor()
 
         try:
-            # Build dynamic query
+            # Build dynamic query - only show listings with participants
             query = """
-                SELECT * FROM listings
-                WHERE type = ? AND status = 'active'
+                SELECT DISTINCT l.* FROM listings l
+                INNER JOIN participants p ON l.id = p.listing_id
+                WHERE l.type = ? AND l.status = 'active'
             """
             params = [intent]
 
             if price_min is not None:
-                query += " AND price >= ?"
+                query += " AND l.price >= ?"
                 params.append(price_min)
 
             if price_max is not None:
-                query += " AND price <= ?"
+                query += " AND l.price <= ?"
                 params.append(price_max)
 
             if rooms is not None:
-                query += " AND rooms = ?"
+                query += " AND l.rooms = ?"
                 params.append(rooms)
 
             if district:
-                query += " AND district = ?"
+                query += " AND l.district = ?"
                 params.append(district)
 
             if currency:
-                query += " AND currency = ?"
+                query += " AND l.currency = ?"
                 params.append(currency)
 
             # Order by created_at DESC, then apply pagination
-            query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+            query += " ORDER BY l.created_at DESC LIMIT ? OFFSET ?"
             params.extend([limit, offset])
 
             cursor.execute(query, params)
@@ -263,6 +265,7 @@ class ListingsRepository:
     ) -> int:
         """
         Count total search results matching filters
+        Only counts listings that have at least one participant (contact)
 
         Args:
             intent: Intent type
@@ -280,29 +283,30 @@ class ListingsRepository:
 
         try:
             query = """
-                SELECT COUNT(*) FROM listings
-                WHERE type = ? AND status = 'active'
+                SELECT COUNT(DISTINCT l.id) FROM listings l
+                INNER JOIN participants p ON l.id = p.listing_id
+                WHERE l.type = ? AND l.status = 'active'
             """
             params = [intent]
 
             if price_min is not None:
-                query += " AND price >= ?"
+                query += " AND l.price >= ?"
                 params.append(price_min)
 
             if price_max is not None:
-                query += " AND price <= ?"
+                query += " AND l.price <= ?"
                 params.append(price_max)
 
             if rooms is not None:
-                query += " AND rooms = ?"
+                query += " AND l.rooms = ?"
                 params.append(rooms)
 
             if district:
-                query += " AND district = ?"
+                query += " AND l.district = ?"
                 params.append(district)
 
             if currency:
-                query += " AND currency = ?"
+                query += " AND l.currency = ?"
                 params.append(currency)
 
             cursor.execute(query, params)

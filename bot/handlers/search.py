@@ -23,46 +23,81 @@ users_repo = UsersRepository()
 ITEMS_PER_PAGE = 10
 
 
-def format_listing_card(listing, participants_count: int) -> str:
+def format_listing_card(listing, participants) -> str:
     """
-    Format listing as a card with title and details
+    Format listing as a card with title and details including contacts
 
     Args:
         listing: Listing object
-        participants_count: Number of participants
+        participants: List of (Participant, User) tuples
 
     Returns:
         Formatted card text
     """
-    # Format title: "2-комн • Old Boulevard • $650"
-    title_parts = []
+    # Determine listing type tags
+    type_tags = {
+        "rent_res": "#сдам #сдаётся",
+        "sell_res": "#продам #продаётся",
+        "rent_com": "#сдам #коммерция",
+        "sell_com": "#продам #коммерция"
+    }
+    tags = type_tags.get(listing.type, "")
+
+    # Format header: №ID #tags rooms
+    header = f"№{listing.id} {tags}"
+    if listing.rooms:
+        header += f" {listing.rooms}+1"
+
+    card = f"<b>{header}</b>\n"
+
+    # Address/District
+    if listing.district:
+        card += f"📍 {listing.district}\n"
+
+    # Area and other characteristics
+    if listing.area_m2:
+        card += f"📐 Площадь {int(listing.area_m2)}кв\n"
 
     if listing.rooms:
-        title_parts.append(f"{listing.rooms}-комн")
+        if listing.rooms == 1:
+            card += f"🛏 Одна спальня\n"
+        elif listing.rooms == 2:
+            card += f"🛏 Две спальни\n"
+        else:
+            card += f"🛏 {listing.rooms} спальни\n"
 
-    if listing.district:
-        title_parts.append(listing.district)
+    # Description (if available, truncated)
+    if listing.description:
+        desc = listing.description[:150]
+        if len(listing.description) > 150:
+            desc += "..."
+        card += f"📝 {desc}\n"
 
+    # Price
     if listing.price and listing.currency:
         currency_symbol = "$" if listing.currency == "USD" else "₾"
-        title_parts.append(f"{currency_symbol}{listing.price:,.0f}")
+        price_text = "Цена"
+        if listing.type in ["rent_res", "rent_com"]:
+            price_text += " в месяц"
+        card += f"💵 {price_text} - {currency_symbol}{int(listing.price)}\n"
 
-    title = " • ".join(title_parts)
+    # Contacts - always show if participants exist
+    if participants:
+        card += f"\n"
+        for participant, user in participants:
+            contact_parts = []
 
-    # Build card text
-    card = f"<b>{title}</b>\n\n"
+            # Add username if available
+            if user.username:
+                contact_parts.append(f"@{user.username}")
 
-    if listing.area_m2:
-        card += f"📐 Площадь: {listing.area_m2} м²\n"
+            # Add phone if available
+            if user.phone:
+                contact_parts.append(user.phone)
 
-    if listing.description:
-        # Truncate description to 200 chars
-        desc = listing.description[:200]
-        if len(listing.description) > 200:
-            desc += "..."
-        card += f"\n{desc}\n"
-
-    card += f"\n👥 Доступно риелторов: {participants_count}"
+            # Show contact line if at least one piece of info is available
+            if contact_parts:
+                card += f"🏢 {' '.join(contact_parts)}\n"
 
     return card
 
@@ -111,12 +146,11 @@ async def handle_show_all(callback: CallbackQuery) -> None:
 
     # Send each listing as separate message with its own keyboard
     for listing in listings:
-        # Count participants for this listing
+        # Get participants for this listing
         participants = listings_repo.get_participants_by_listing(listing.id)
-        participants_count = len(participants)
 
-        card_text = format_listing_card(listing, participants_count)
-        keyboard = get_listing_card_keyboard(listing.id, participants_count)
+        card_text = format_listing_card(listing, participants)
+        keyboard = get_listing_card_keyboard(listing.id)
 
         await callback.message.answer(
             text=card_text,
@@ -172,10 +206,9 @@ async def handle_pagination(callback: CallbackQuery) -> None:
     # Send each listing
     for listing in listings:
         participants = listings_repo.get_participants_by_listing(listing.id)
-        participants_count = len(participants)
 
-        card_text = format_listing_card(listing, participants_count)
-        keyboard = get_listing_card_keyboard(listing.id, participants_count)
+        card_text = format_listing_card(listing, participants)
+        keyboard = get_listing_card_keyboard(listing.id)
 
         await callback.message.answer(
             text=card_text,
@@ -188,51 +221,6 @@ async def handle_pagination(callback: CallbackQuery) -> None:
         text="Навигация:",
         reply_markup=pagination_kb
     )
-
-
-@router.callback_query(F.data.startswith("listing:contacts:"))
-async def handle_listing_contacts(callback: CallbackQuery) -> None:
-    """
-    Handle 'Contacts' button - show all realtors for this listing
-    Callback format: listing:contacts:<listing_id>
-    """
-    await callback.answer()
-
-    # Parse listing_id
-    listing_id = int(callback.data.split(":")[2])
-
-    # Get listing
-    listing = listings_repo.get_listing_by_id(listing_id)
-    if not listing:
-        await callback.answer("❌ Объявление не найдено", show_alert=True)
-        return
-
-    # Get participants
-    participants = listings_repo.get_participants_by_listing(listing_id)
-
-    if not participants:
-        await callback.answer("❌ Нет доступных контактов", show_alert=True)
-        return
-
-    # Format contacts message
-    contacts_text = f"👥 <b>Контакты риелторов</b>\n\n"
-    contacts_text += f"<b>{listing.title}</b>\n\n"
-
-    for idx, (participant, user) in enumerate(participants, 1):
-        contacts_text += f"<b>{idx}. Риелтор</b>\n"
-
-        if user.username:
-            contacts_text += f"   Telegram: @{user.username}\n"
-
-        if user.phone:
-            contacts_text += f"   📞 Телефон: {user.phone}\n"
-
-        if participant.role and participant.role != "agent":
-            contacts_text += f"   Роль: {participant.role}\n"
-
-        contacts_text += "\n"
-
-    await callback.message.answer(contacts_text)
 
 
 @router.callback_query(F.data.startswith("fav:add:"))
@@ -287,11 +275,26 @@ async def handle_open_listing(callback: CallbackQuery) -> None:
     if listing.description:
         details += f"\n<b>Описание:</b>\n{listing.description}\n"
 
-    # Get participants count
+    # Get participants and add contacts
     participants = listings_repo.get_participants_by_listing(listing.id)
-    participants_count = len(participants)
+    if participants:
+        details += f"\n"
+        for participant, user in participants:
+            contact_parts = []
 
-    keyboard = get_listing_card_keyboard(listing.id, participants_count)
+            # Add username if available
+            if user.username:
+                contact_parts.append(f"@{user.username}")
+
+            # Add phone if available
+            if user.phone:
+                contact_parts.append(user.phone)
+
+            # Show contact line if at least one piece of info is available
+            if contact_parts:
+                details += f"🏢 {' '.join(contact_parts)}\n"
+
+    keyboard = get_listing_card_keyboard(listing.id)
 
     await callback.message.answer(
         text=details,

@@ -6,13 +6,12 @@ Provides buttons for listing actions and pagination
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 
-def get_listing_card_keyboard(listing_id: int, participants_count: int) -> InlineKeyboardMarkup:
+def get_listing_card_keyboard(listing_id: int) -> InlineKeyboardMarkup:
     """
     Create keyboard for a single listing card
 
     Args:
         listing_id: Listing ID
-        participants_count: Number of participants (realtors) for this listing
 
     Returns:
         InlineKeyboardMarkup: Buttons for listing actions
@@ -20,18 +19,8 @@ def get_listing_card_keyboard(listing_id: int, participants_count: int) -> Inlin
     keyboard = InlineKeyboardMarkup(inline_keyboard=[
         [
             InlineKeyboardButton(
-                text=f"👥 Контакты риелторов ({participants_count})",
-                callback_data=f"listing:contacts:{listing_id}"
-            ),
-        ],
-        [
-            InlineKeyboardButton(
                 text="⭐ В избранное",
                 callback_data=f"fav:add:{listing_id}"
-            ),
-            InlineKeyboardButton(
-                text="🔎 Открыть",
-                callback_data=f"listing:open:{listing_id}"
             ),
         ],
     ])
