@@ -420,6 +420,31 @@ class ListingsRepository:
         finally:
             conn.close()
 
+    def is_user_participant(self, listing_id: int, user_id: int) -> bool:
+        """
+        Check if user is a participant of the listing
+
+        Args:
+            listing_id: Listing ID
+            user_id: User ID (internal DB ID, not tg_id)
+
+        Returns:
+            True if user is participant, False otherwise
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                SELECT 1 FROM participants
+                WHERE listing_id = ? AND user_id = ?
+            """, (listing_id, user_id))
+
+            return cursor.fetchone() is not None
+
+        finally:
+            conn.close()
+
     @staticmethod
     def _row_to_listing(row: sqlite3.Row) -> Listing:
         """Convert database row to Listing object"""

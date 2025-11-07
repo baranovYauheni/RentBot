@@ -13,7 +13,7 @@ from aiogram.fsm.storage.memory import MemoryStorage
 
 from core.config import config
 from core.logging import setup_logging, get_logger
-from bot.handlers import start, intents, search, moderation, posting
+from bot.handlers import start, intents, search, moderation, posting, status
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -57,6 +57,7 @@ async def main() -> None:
     dp.include_router(search.router)
     dp.include_router(moderation.router)
     dp.include_router(posting.router)
+    dp.include_router(status.router)
     logger.info("Handlers registered successfully")
 
     # Start polling

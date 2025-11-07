@@ -85,9 +85,12 @@ async def callback_favorites(callback: CallbackQuery) -> None:
         # Get participants for this listing
         participants = listings_repo.get_participants_by_listing(listing.id)
 
+        # Check if user is participant (for manage button)
+        is_participant = listings_repo.is_user_participant(listing.id, user.id)
+
         # Format card using same format as search results
         card_text = _format_listing_card(listing, participants)
-        keyboard = get_listing_card_keyboard(listing.id)
+        keyboard = get_listing_card_keyboard(listing.id, show_manage_button=is_participant)
 
         await callback.message.answer(
             text=card_text,
@@ -115,8 +118,17 @@ def _format_listing_card(listing, participants) -> str:
     }
     tags = type_tags.get(listing.type, "")
 
+    # Add status badge
+    status_badge = ""
+    if listing.status == 'rented':
+        status_badge = " 🟩СДАНО"
+    elif listing.status == 'sold':
+        status_badge = " 🟥ПРОДАНО"
+    elif listing.status == 'archived':
+        status_badge = " 🗄️АРХИВ"
+
     # Format header: №ID #tags rooms
-    header = f"№{listing.id} {tags}"
+    header = f"№{listing.id} {tags}{status_badge}"
     if listing.rooms:
         header += f" {listing.rooms}+1"
 

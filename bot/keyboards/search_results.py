@@ -6,24 +6,36 @@ Provides buttons for listing actions and pagination
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 
-def get_listing_card_keyboard(listing_id: int) -> InlineKeyboardMarkup:
+def get_listing_card_keyboard(listing_id: int, show_manage_button: bool = False) -> InlineKeyboardMarkup:
     """
     Create keyboard for a single listing card
 
     Args:
         listing_id: Listing ID
+        show_manage_button: If True, adds "Manage" button for participants/admins
 
     Returns:
         InlineKeyboardMarkup: Buttons for listing actions
     """
-    keyboard = InlineKeyboardMarkup(inline_keyboard=[
+    buttons = [
         [
             InlineKeyboardButton(
                 text="⭐ В избранное",
                 callback_data=f"fav:add:{listing_id}"
             ),
-        ],
-    ])
+        ]
+    ]
+
+    # Add manage button for participants
+    if show_manage_button:
+        buttons.append([
+            InlineKeyboardButton(
+                text="⚙️ Управление",
+                callback_data=f"listing:manage:{listing_id}"
+            )
+        ])
+
+    keyboard = InlineKeyboardMarkup(inline_keyboard=buttons)
 
     return keyboard
 
