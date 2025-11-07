@@ -113,14 +113,14 @@ async def cmd_reject(message: Message) -> None:
         await message.answer(f"❌ Объявление #{listing_id} не найдено.")
         return
 
-    # Update status to 'rejected'
-    success = listings_repo.update_listing_status(listing_id, "rejected")
+    # Update status to 'archived' (rejected)
+    success = listings_repo.update_listing_status(listing_id, "archived")
 
     if success:
         await message.answer(
-            f"🚫 Объявление #{listing_id} отклонено.\n\n"
+            f"🚫 Объявление #{listing_id} отклонено и архивировано.\n\n"
             f"Заголовок: {listing.title}\n"
-            f"Статус: rejected"
+            f"Статус: archived"
         )
         logger.info(f"Admin {message.from_user.id} rejected listing #{listing_id}")
     else:

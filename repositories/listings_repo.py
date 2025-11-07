@@ -188,7 +188,7 @@ class ListingsRepository:
 
         Args:
             listing_id: Listing ID
-            status: New status ('pending', 'active', 'rejected')
+            status: New status ('active', 'rented', 'sold', 'archived')
 
         Returns:
             bool: True if updated, False if listing not found
