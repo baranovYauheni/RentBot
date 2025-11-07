@@ -7,7 +7,7 @@ from aiogram import Router, F
 from aiogram.types import CallbackQuery
 
 from bot.keyboards.search_results import get_listing_card_keyboard, get_pagination_keyboard
-from repositories.listings_repo import ListingsRepository, UsersRepository
+from repositories.listings_repo import ListingsRepository, UsersRepository, FavoritesRepository
 from core.logging import get_logger
 
 logger = get_logger(__name__)
@@ -18,6 +18,7 @@ router = Router(name="search")
 # Initialize repositories
 listings_repo = ListingsRepository()
 users_repo = UsersRepository()
+favorites_repo = FavoritesRepository()
 
 # Pagination constants
 ITEMS_PER_PAGE = 10
@@ -226,17 +227,30 @@ async def handle_pagination(callback: CallbackQuery) -> None:
 @router.callback_query(F.data.startswith("fav:add:"))
 async def handle_add_to_favorites(callback: CallbackQuery) -> None:
     """
-    Handle 'Add to Favorites' button (stub implementation)
+    Handle 'Add to Favorites' button - toggle favorite status
     Callback format: fav:add:<listing_id>
     """
     listing_id = int(callback.data.split(":")[2])
 
-    # TODO: Implement favorites functionality in a future step
-    await callback.answer(
-        "⭐ Функция добавления в избранное будет реализована в следующих версиях",
-        show_alert=True
-    )
-    logger.info(f"User {callback.from_user.id} tried to add listing #{listing_id} to favorites")
+    # Get user from database
+    user = users_repo.get_user_by_tg_id(callback.from_user.id)
+    if not user:
+        await callback.answer("❌ Ошибка: пользователь не найден", show_alert=True)
+        return
+
+    # Check if already in favorites
+    is_favorited = favorites_repo.is_in_favorites(user.id, listing_id)
+
+    if is_favorited:
+        # Remove from favorites
+        favorites_repo.remove_from_favorites(user.id, listing_id)
+        await callback.answer("❌ Удалено из избранного")
+        logger.info(f"User {callback.from_user.id} removed listing #{listing_id} from favorites")
+    else:
+        # Add to favorites
+        favorites_repo.add_to_favorites(user.id, listing_id)
+        await callback.answer("⭐ Добавлено в избранное")
+        logger.info(f"User {callback.from_user.id} added listing #{listing_id} to favorites")
 
 
 @router.callback_query(F.data.startswith("listing:open:"))
@@ -306,3 +320,19 @@ async def handle_open_listing(callback: CallbackQuery) -> None:
 async def handle_page_info(callback: CallbackQuery) -> None:
     """Handle page info button (just answer callback)"""
     await callback.answer()
+
+
+@router.callback_query(F.data.startswith("report:"))
+async def handle_report_listing(callback: CallbackQuery) -> None:
+    """
+    Handle 'Report' button - report inappropriate listing
+    Callback format: report:<listing_id>
+    """
+    listing_id = int(callback.data.split(":")[1])
+
+    # TODO: Implement full reporting functionality (store reports, admin notifications)
+    await callback.answer(
+        "🚩 Жалоба зарегистрирована.\n\nМодераторы проверят объявление в ближайшее время.",
+        show_alert=True
+    )
+    logger.warning(f"User {callback.from_user.id} reported listing #{listing_id}")

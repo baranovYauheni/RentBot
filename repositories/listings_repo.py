@@ -182,6 +182,38 @@ class ListingsRepository:
         finally:
             conn.close()
 
+    def update_listing_status(self, listing_id: int, status: str) -> bool:
+        """
+        Update listing status (for moderation)
+
+        Args:
+            listing_id: Listing ID
+            status: New status ('pending', 'active', 'rejected')
+
+        Returns:
+            bool: True if updated, False if listing not found
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                UPDATE listings
+                SET status = ?
+                WHERE id = ?
+            """, (status, listing_id))
+
+            updated = cursor.rowcount > 0
+            conn.commit()
+
+            if updated:
+                logger.info(f"Updated listing #{listing_id} status to '{status}'")
+
+            return updated
+
+        finally:
+            conn.close()
+
     def search_listings(
         self,
         intent: str,
@@ -387,6 +419,115 @@ class ListingsRepository:
             created_by_user_id=row['created_by_user_id'],
             created_at=datetime.fromisoformat(row['created_at']) if row['created_at'] else None
         )
+
+
+class FavoritesRepository:
+    """Repository for favorites operations"""
+
+    def add_to_favorites(self, user_id: int, listing_id: int) -> bool:
+        """
+        Add listing to user's favorites
+
+        Args:
+            user_id: User ID
+            listing_id: Listing ID
+
+        Returns:
+            True if added, False if already exists
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                INSERT OR IGNORE INTO favorites (user_id, listing_id)
+                VALUES (?, ?)
+            """, (user_id, listing_id))
+
+            added = cursor.rowcount > 0
+            conn.commit()
+
+            if added:
+                logger.info(f"User #{user_id} added listing #{listing_id} to favorites")
+
+            return added
+
+        finally:
+            conn.close()
+
+    def remove_from_favorites(self, user_id: int, listing_id: int) -> bool:
+        """
+        Remove listing from user's favorites
+
+        Args:
+            user_id: User ID
+            listing_id: Listing ID
+
+        Returns:
+            True if removed, False if didn't exist
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                DELETE FROM favorites
+                WHERE user_id = ? AND listing_id = ?
+            """, (user_id, listing_id))
+
+            removed = cursor.rowcount > 0
+            conn.commit()
+
+            if removed:
+                logger.info(f"User #{user_id} removed listing #{listing_id} from favorites")
+
+            return removed
+
+        finally:
+            conn.close()
+
+    def is_in_favorites(self, user_id: int, listing_id: int) -> bool:
+        """Check if listing is in user's favorites"""
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                SELECT 1 FROM favorites
+                WHERE user_id = ? AND listing_id = ?
+            """, (user_id, listing_id))
+
+            return cursor.fetchone() is not None
+
+        finally:
+            conn.close()
+
+    def get_user_favorites(self, user_id: int) -> List[Listing]:
+        """
+        Get all favorite listings for a user
+
+        Args:
+            user_id: User ID
+
+        Returns:
+            List of Listing objects
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("""
+                SELECT l.* FROM listings l
+                INNER JOIN favorites f ON l.id = f.listing_id
+                WHERE f.user_id = ?
+                ORDER BY f.created_at DESC
+            """, (user_id,))
+
+            rows = cursor.fetchall()
+            return [ListingsRepository._row_to_listing(row) for row in rows]
+
+        finally:
+            conn.close()
 
 
 class UsersRepository:

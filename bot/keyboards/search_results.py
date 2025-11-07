@@ -28,6 +28,50 @@ def get_listing_card_keyboard(listing_id: int) -> InlineKeyboardMarkup:
     return keyboard
 
 
+def get_listing_details_keyboard(listing_id: int, phone: str | None = None) -> InlineKeyboardMarkup:
+    """
+    Create keyboard for listing details view with all action buttons
+
+    Args:
+        listing_id: Listing ID
+        phone: Phone number for call button (if available)
+
+    Returns:
+        InlineKeyboardMarkup: Full action buttons
+    """
+    buttons = []
+
+    # First row: Call and Message buttons (if phone available)
+    if phone:
+        first_row = [
+            InlineKeyboardButton(
+                text="📞 Позвонить",
+                url=f"tel:{phone}"
+            ),
+            InlineKeyboardButton(
+                text="💬 Написать",
+                url=f"https://wa.me/{phone.replace('+', '').replace(' ', '')}"
+            ),
+        ]
+        buttons.append(first_row)
+
+    # Second row: Favorite and Report
+    second_row = [
+        InlineKeyboardButton(
+            text="⭐ В избранное",
+            callback_data=f"fav:add:{listing_id}"
+        ),
+        InlineKeyboardButton(
+            text="🚩 Пожаловаться",
+            callback_data=f"report:{listing_id}"
+        ),
+    ]
+    buttons.append(second_row)
+
+    keyboard = InlineKeyboardMarkup(inline_keyboard=buttons)
+    return keyboard
+
+
 def get_pagination_keyboard(
     current_page: int,
     total_pages: int,
