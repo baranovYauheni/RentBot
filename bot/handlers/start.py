@@ -174,16 +174,6 @@ def _format_listing_card(listing, participants) -> str:
     return card
 
 
-@router.callback_query(F.data == "post:new_listing")
-async def callback_new_listing(callback: CallbackQuery) -> None:
-    """Handle 'Post New Listing' button"""
-    await callback.answer("📤 Новое объявление")
-    await callback.message.answer(
-        "📤 Раздел \"Публикация объявления\" в разработке.\n\n"
-        "Здесь вы сможете разместить своё объявление о продаже или аренде недвижимости."
-    )
-
-
 @router.callback_query(F.data == "lang:menu")
 async def callback_language_menu(callback: CallbackQuery) -> None:
     """Handle 'Language' button"""

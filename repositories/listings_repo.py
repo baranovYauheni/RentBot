@@ -120,6 +120,30 @@ class ListingsRepository:
         finally:
             conn.close()
 
+    def find_by_fingerprint(self, fingerprint: str) -> Optional[Listing]:
+        """
+        Find listing by fingerprint
+
+        Args:
+            fingerprint: Listing fingerprint hash
+
+        Returns:
+            Listing object or None if not found
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            cursor.execute("SELECT * FROM listings WHERE fingerprint = ?", (fingerprint,))
+            row = cursor.fetchone()
+
+            if row:
+                return self._row_to_listing(row)
+            return None
+
+        finally:
+            conn.close()
+
     def get_listings_by_type(self, listing_type: str, limit: int = 100) -> List[Listing]:
         """
         Get listings by type
