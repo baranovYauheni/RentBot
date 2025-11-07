@@ -182,11 +182,7 @@ async def handle_filter(callback: CallbackQuery) -> None:
     await callback.answer("⚙️ Фильтры в разработке", show_alert=True)
 
 
-@router.callback_query(F.data == "search:show_all")
-async def handle_show_all(callback: CallbackQuery) -> None:
-    """Handle 'Show All' button (stub)"""
-    await callback.answer("📋 Показать все объявления - в разработке", show_alert=True)
-
+# Note: search:show_all handler moved to search.py
 
 @router.callback_query(F.data == "back:main_menu")
 async def handle_back_to_menu(callback: CallbackQuery) -> None:

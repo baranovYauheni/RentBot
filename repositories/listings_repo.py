@@ -182,6 +182,135 @@ class ListingsRepository:
         finally:
             conn.close()
 
+    def search_listings(
+        self,
+        intent: str,
+        price_min: Optional[float] = None,
+        price_max: Optional[float] = None,
+        rooms: Optional[int] = None,
+        district: Optional[str] = None,
+        currency: Optional[str] = None,
+        limit: int = 10,
+        offset: int = 0
+    ) -> List[Listing]:
+        """
+        Search listings with filters and deduplication
+
+        Args:
+            intent: Intent type (rent_res, sell_res, rent_com, sell_com)
+            price_min: Minimum price filter
+            price_max: Maximum price filter
+            rooms: Number of rooms filter (for residential only)
+            district: District filter
+            currency: Currency filter (USD, GEL)
+            limit: Maximum number of results per page
+            offset: Pagination offset
+
+        Returns:
+            List of unique Listing objects (deduplicated by fingerprint)
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            # Build dynamic query
+            query = """
+                SELECT * FROM listings
+                WHERE type = ? AND status = 'active'
+            """
+            params = [intent]
+
+            if price_min is not None:
+                query += " AND price >= ?"
+                params.append(price_min)
+
+            if price_max is not None:
+                query += " AND price <= ?"
+                params.append(price_max)
+
+            if rooms is not None:
+                query += " AND rooms = ?"
+                params.append(rooms)
+
+            if district:
+                query += " AND district = ?"
+                params.append(district)
+
+            if currency:
+                query += " AND currency = ?"
+                params.append(currency)
+
+            # Order by created_at DESC, then apply pagination
+            query += " ORDER BY created_at DESC LIMIT ? OFFSET ?"
+            params.extend([limit, offset])
+
+            cursor.execute(query, params)
+            rows = cursor.fetchall()
+
+            return [self._row_to_listing(row) for row in rows]
+
+        finally:
+            conn.close()
+
+    def count_search_results(
+        self,
+        intent: str,
+        price_min: Optional[float] = None,
+        price_max: Optional[float] = None,
+        rooms: Optional[int] = None,
+        district: Optional[str] = None,
+        currency: Optional[str] = None
+    ) -> int:
+        """
+        Count total search results matching filters
+
+        Args:
+            intent: Intent type
+            price_min: Minimum price filter
+            price_max: Maximum price filter
+            rooms: Number of rooms filter
+            district: District filter
+            currency: Currency filter
+
+        Returns:
+            Total count of matching listings
+        """
+        conn = get_connection()
+        cursor = conn.cursor()
+
+        try:
+            query = """
+                SELECT COUNT(*) FROM listings
+                WHERE type = ? AND status = 'active'
+            """
+            params = [intent]
+
+            if price_min is not None:
+                query += " AND price >= ?"
+                params.append(price_min)
+
+            if price_max is not None:
+                query += " AND price <= ?"
+                params.append(price_max)
+
+            if rooms is not None:
+                query += " AND rooms = ?"
+                params.append(rooms)
+
+            if district:
+                query += " AND district = ?"
+                params.append(district)
+
+            if currency:
+                query += " AND currency = ?"
+                params.append(currency)
+
+            cursor.execute(query, params)
+            return cursor.fetchone()[0]
+
+        finally:
+            conn.close()
+
     def get_participants_by_listing(self, listing_id: int) -> List[Tuple[Participant, User]]:
         """
         Get all participants for a listing with user info

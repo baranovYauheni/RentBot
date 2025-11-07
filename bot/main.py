@@ -12,7 +12,7 @@ from aiogram.enums import ParseMode
 
 from core.config import config
 from core.logging import setup_logging, get_logger
-from bot.handlers import start, intents
+from bot.handlers import start, intents, search
 
 # Initialize logger
 logger = get_logger(__name__)
@@ -50,6 +50,7 @@ async def main() -> None:
     # Register routers
     dp.include_router(start.router)
     dp.include_router(intents.router)
+    dp.include_router(search.router)
     logger.info("Handlers registered successfully")
 
     # Start polling
